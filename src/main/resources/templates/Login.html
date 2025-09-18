@@ -105,7 +105,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
 
       try {
         // obtiene requesttoken
-        let tokenResp = await fetch("/auth/request-token");
+        let tokenResp = await fetch("/auth/token");
         let tokenData = await tokenResp.json();
 
         if (!tokenData.request_token) {
@@ -116,9 +116,17 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
         const requestToken = tokenData.request_token;
 
         // validar token genera sessionid  en el back
-        let loginResp = await fetch(`/auth/login?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&requestToken=${encodeURIComponent(requestToken)}`, {
-          method: "POST"
-        });
+        let loginResp = await fetch("/auth/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              username: username,
+              password: password,
+              request_token: requestToken
+            })
+          });
 
         let loginData = await loginResp.json();
 

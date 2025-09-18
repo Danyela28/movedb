@@ -3,13 +3,135 @@
 Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
 Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
 -->
-<html>
+<!DOCTYPE html>
+<html lang="es">
     <head>
-        <title>TODO supply a title</title>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Movie DB</title>
+        <style>
+            body {
+                font-family: "Segoe UI", sans-serif;
+                background: #141E30;
+                margin: 0;
+                padding: 20px;
+                color: white;
+            }
+            header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .movies-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                gap: 20px;
+                margin-top: 20px;
+            }
+            .movie-card {
+                background: rgba(255,255,255,0.1);
+                border-radius: 12px;
+                overflow: hidden;
+                cursor: pointer;
+                transition: transform 0.2s;
+            }
+            .movie-card:hover {
+                transform: scale(1.05);
+            }
+            .movie-card img {
+                width: 100%;
+                display: block;
+            }
+            .movie-card h3 {
+                font-size: 16px;
+                margin: 10px;
+            }
+            .detail {
+                background: rgba(0,0,0,0.85);
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                display: none;
+                justify-content: center;
+                align-items: center;
+                color: white;
+                padding: 20px;
+            }
+            .detail-content {
+                background: #243B55;
+                border-radius: 15px;
+                padding: 20px;
+                max-width: 600px;
+            }
+            .close-btn {
+                background: #ff5c5c;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 8px;
+                cursor: pointer;
+                margin-top: 20px;
+            }
+        </style>
     </head>
     <body>
-        <div>TODO write content</div>
+        <header>
+            <h1>Películas Populares</h1>
+            <button onclick="logout()">Logout</button>
+        </header>
+
+        <div class="movies-grid" id="movies"></div>
+
+        <div class="detail" id="detail">
+            <div class="detail-content" id="detail-content"></div>
+        </div>
+
+        <script>
+            async function loadMovies() {
+                let resp = await fetch("/movies/popular");
+                let data = await resp.json();
+
+                const moviesDiv = document.getElementById("movies");
+                moviesDiv.innerHTML = "";
+                data.results.forEach(movie => {
+                    const card = document.createElement("div");
+                    card.className = "movie-card";
+                    card.innerHTML = `
+                <img src="https://image.tmdb.org/t/p/w500${movie.poster_path}" alt="${movie.title}">
+                <h3>${movie.title}</h3>
+              `;
+                    card.onclick = () => showDetail(movie.id);
+                    moviesDiv.appendChild(card);
+                });
+            }
+
+            async function showDetail(id) {
+                let resp = await fetch(`/movies/${id}`);
+                let movie = await resp.json();
+
+                const detail = document.getElementById("detail");
+                const content = document.getElementById("detail-content");
+
+                content.innerHTML = `
+              <h2>${movie.title}</h2>
+              <p><strong>Fecha:</strong> ${movie.release_date}</p>
+              <p><strong>Descripción:</strong> ${movie.overview}</p>
+              <button class="close-btn" onclick="closeDetail()">Cerrar</button>
+            `;
+                detail.style.display = "flex";
+            }
+
+            function closeDetail() {
+                document.getElementById("detail").style.display = "none";
+            }
+
+            async function logout() {
+                await fetch("/auth/logout", {method: "POST"});
+                window.location.href = "/auth/login-view";
+            }
+
+            loadMovies();
+        </script>
     </body>
 </html>
+
